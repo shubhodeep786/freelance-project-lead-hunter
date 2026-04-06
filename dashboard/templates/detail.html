@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lead Detail</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1117; color: #e2e8f0; }
+    header { background: #1a1d27; border-bottom: 1px solid #2d3748; padding: 16px 24px; display: flex; align-items: center; gap: 16px; }
+    header a { color: #667eea; text-decoration: none; font-size: 0.85rem; }
+    header h1 { font-size: 1.1rem; font-weight: 700; color: #fff; }
+    .content { max-width: 900px; margin: 32px auto; padding: 0 24px; }
+    .card { background: #1a1d27; border: 1px solid #2d3748; border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+    .card h2 { font-size: 1rem; font-weight: 700; color: #a0aec0; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.5px; font-size: 0.75rem; }
+    .field { display: flex; gap: 12px; margin-bottom: 12px; align-items: flex-start; }
+    .field-label { color: #718096; font-size: 0.8rem; min-width: 160px; padding-top: 1px; }
+    .field-value { color: #e2e8f0; font-size: 0.875rem; flex: 1; word-break: break-word; }
+    .score-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .score-box { background: #1e2130; border: 1px solid #2d3748; border-radius: 8px; padding: 12px 18px; text-align: center; min-width: 100px; }
+    .score-box .label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; color: #718096; }
+    .score-box .value { font-size: 1.4rem; font-weight: 700; margin-top: 2px; color: #68d391; }
+    .score-box .value.composite { color: #f6e05e; font-size: 1.8rem; }
+    .raw-text { background: #13151f; border: 1px solid #2d3748; border-radius: 8px; padding: 16px; font-family: monospace; font-size: 0.8rem; line-height: 1.6; color: #a0aec0; white-space: pre-wrap; word-break: break-word; max-height: 300px; overflow-y: auto; }
+    .flags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .flag { background: #2d3748; color: #90cdf4; padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; }
+    a.btn { display: inline-block; background: #667eea; color: #fff; padding: 8px 18px; border-radius: 8px; text-decoration: none; font-size: 0.875rem; font-weight: 600; margin-top: 8px; }
+    a.btn:hover { background: #5a67d8; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="/?mode={{ item.mode }}">← Back</a>
+  <h1>{{ item.project_headline or item.job_title or 'Lead Detail' }}</h1>
+</header>
+
+<div class="content">
+
+  <div class="card">
+    <h2>Scores</h2>
+    <div class="score-row">
+      <div class="score-box"><div class="label">Composite</div><div class="value composite">{{ item.composite_score }}</div></div>
+      {% if item.mode == 'A' %}
+      <div class="score-box"><div class="label">Intent</div><div class="value">{{ item.intent_score }}</div></div>
+      <div class="score-box"><div class="label">Budget</div><div class="value">{{ item.budget_score }}</div></div>
+      <div class="score-box"><div class="label">Fit</div><div class="value">{{ item.fit_score }}</div></div>
+      <div class="score-box"><div class="label">Urgency</div><div class="value">{{ item.urgency_score }}</div></div>
+      {% elif item.mode == 'B' %}
+      <div class="score-box"><div class="label">Relevance</div><div class="value">{{ item.relevance_score }}</div></div>
+      <div class="score-box"><div class="label">Rate</div><div class="value">{{ item.rate_score }}</div></div>
+      <div class="score-box"><div class="label">Urgency</div><div class="value">{{ item.urgency_score }}</div></div>
+      {% elif item.mode == 'C' %}
+      <div class="score-box"><div class="label">Relevance</div><div class="value">{{ item.relevance_score }}</div></div>
+      <div class="score-box"><div class="label">Compensation</div><div class="value">{{ item.compensation_score }}</div></div>
+      <div class="score-box"><div class="label">Company</div><div class="value">{{ item.company_score }}</div></div>
+      <div class="score-box"><div class="label">Growth</div><div class="value">{{ item.growth_score }}</div></div>
+      {% endif %}
+    </div>
+    {% if item.signal_flags %}
+    <div class="flags">
+      {% for flag in item.signal_flags %}<span class="flag">{{ flag }}</span>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Details</h2>
+    {% if item.mode == 'A' %}
+    <div class="field"><span class="field-label">Poster</span><span class="field-value">{{ item.poster_name or '—' }} {{ ('· ' + item.poster_title) if item.poster_title else '' }}</span></div>
+    <div class="field"><span class="field-label">Company</span><span class="field-value">{{ item.poster_company or '—' }}</span></div>
+    <div class="field"><span class="field-label">Email</span><span class="field-value">{{ item.poster_email or '—' }}</span></div>
+    <div class="field"><span class="field-label">Phone</span><span class="field-value">{{ item.poster_phone or '—' }}</span></div>
+    <div class="field"><span class="field-label">Project Type</span><span class="field-value">{{ item.project_type or '—' }}</span></div>
+    <div class="field"><span class="field-label">Goal</span><span class="field-value">{{ item.goal or '—' }}</span></div>
+    <div class="field"><span class="field-label">Budget</span><span class="field-value">{{ item.budget_raw_text or '—' }}</span></div>
+    <div class="field"><span class="field-label">Timeline</span><span class="field-value">{{ item.timeline_mentioned or '—' }}</span></div>
+    <div class="field"><span class="field-label">Location / Region</span><span class="field-value">{{ item.client_location or '—' }} / {{ item.client_region or '—' }}</span></div>
+    <div class="field"><span class="field-label">Tech Stack</span><span class="field-value">{{ (item.tech_stack_mentioned or []) | join(', ') or '—' }}</span></div>
+    <div class="field"><span class="field-label">Platforms</span><span class="field-value">{{ (item.platforms_required or []) | join(', ') or '—' }}</span></div>
+    <div class="field"><span class="field-label">Features</span><span class="field-value">{{ (item.features_requested or []) | join(', ') or '—' }}</span></div>
+    {% elif item.mode == 'B' %}
+    <div class="field"><span class="field-label">Job Title</span><span class="field-value">{{ item.job_title or '—' }}</span></div>
+    <div class="field"><span class="field-label">Company</span><span class="field-value">{{ item.company_name or '—' }}</span></div>
+    <div class="field"><span class="field-label">Job Type</span><span class="field-value">{{ item.job_type or '—' }}</span></div>
+    <div class="field"><span class="field-label">Rate</span><span class="field-value">{{ item.rate_raw_text or '—' }}</span></div>
+    <div class="field"><span class="field-label">Duration</span><span class="field-value">{{ item.contract_duration or '—' }}</span></div>
+    <div class="field"><span class="field-label">Remote</span><span class="field-value">{{ '✓ Yes' if item.is_remote else '✗ No' }}</span></div>
+    <div class="field"><span class="field-label">Timezone</span><span class="field-value">{{ item.timezone_requirement or '—' }}</span></div>
+    <div class="field"><span class="field-label">Skills Required</span><span class="field-value">{{ (item.skills_required or []) | join(', ') or '—' }}</span></div>
+    <div class="field"><span class="field-label">Apply</span><span class="field-value">{{ item.apply_email or item.apply_url or '—' }}</span></div>
+    {% elif item.mode == 'C' %}
+    <div class="field"><span class="field-label">Job Title</span><span class="field-value">{{ item.job_title or '—' }}</span></div>
+    <div class="field"><span class="field-label">Company</span><span class="field-value">{{ item.company_name or '—' }} ({{ item.company_size or 'unknown size' }})</span></div>
+    <div class="field"><span class="field-label">Seniority</span><span class="field-value">{{ item.seniority_level or '—' }}</span></div>
+    <div class="field"><span class="field-label">Salary</span><span class="field-value">{{ item.salary_raw_text or '—' }}</span></div>
+    <div class="field"><span class="field-label">Equity</span><span class="field-value">{{ '✓ ' + (item.equity_raw_text or 'Yes') if item.equity_offered else '✗ No' }}</span></div>
+    <div class="field"><span class="field-label">Work Model</span><span class="field-value">{{ item.work_model or '—' }}</span></div>
+    <div class="field"><span class="field-label">Location / Region</span><span class="field-value">{{ item.location or '—' }} / {{ item.region or '—' }}</span></div>
+    <div class="field"><span class="field-label">Visa Sponsorship</span><span class="field-value">{{ '✓ Yes' if item.visa_sponsorship else '✗ No' }}</span></div>
+    <div class="field"><span class="field-label">Skills Required</span><span class="field-value">{{ (item.skills_required or []) | join(', ') or '—' }}</span></div>
+    <div class="field"><span class="field-label">Benefits</span><span class="field-value">{{ (item.benefits_mentioned or []) | join(', ') or '—' }}</span></div>
+    <div class="field"><span class="field-label">Apply</span><span class="field-value">{{ item.apply_email or item.apply_url or '—' }}</span></div>
+    <div class="field"><span class="field-label">Deadline</span><span class="field-value">{{ item.application_deadline or '—' }}</span></div>
+    {% endif %}
+
+    <div class="field"><span class="field-label">Platform</span><span class="field-value">{{ item.source_platform }}</span></div>
+    <div class="field"><span class="field-label">Discovered</span><span class="field-value">{{ item.discovered_at }}</span></div>
+
+    {% if item.post_url %}
+    <a class="btn" href="{{ item.post_url }}" target="_blank" rel="noopener">Open Original Post ↗</a>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Raw Text</h2>
+    <div class="raw-text">{{ item.raw_text }}</div>
+  </div>
+
+</div>
+</body>
+</html>

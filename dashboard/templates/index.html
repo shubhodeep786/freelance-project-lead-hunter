@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lead Hunter Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1117; color: #e2e8f0; }
+    header { background: #1a1d27; border-bottom: 1px solid #2d3748; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
+    header h1 { font-size: 1.25rem; font-weight: 700; color: #fff; letter-spacing: -0.5px; }
+    .stats-bar { display: flex; gap: 12px; padding: 16px 24px; background: #13151f; border-bottom: 1px solid #2d3748; flex-wrap: wrap; }
+    .stat { background: #1e2130; border: 1px solid #2d3748; border-radius: 8px; padding: 12px 18px; min-width: 130px; }
+    .stat-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #718096; }
+    .stat-value { font-size: 1.6rem; font-weight: 700; margin-top: 2px; }
+    .stat-value.a { color: #68d391; }
+    .stat-value.b { color: #63b3ed; }
+    .stat-value.c { color: #f6ad55; }
+    .tabs { display: flex; gap: 0; padding: 0 24px; background: #1a1d27; border-bottom: 1px solid #2d3748; }
+    .tab { padding: 12px 20px; cursor: pointer; font-size: 0.875rem; font-weight: 500; color: #718096; border-bottom: 2px solid transparent; text-decoration: none; transition: all 0.15s; }
+    .tab:hover { color: #e2e8f0; }
+    .tab.active { color: #fff; border-bottom-color: #667eea; }
+    .content { padding: 24px; }
+    .filters { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; align-items: center; }
+    .filters select, .filters input { background: #1e2130; border: 1px solid #2d3748; color: #e2e8f0; padding: 7px 12px; border-radius: 6px; font-size: 0.85rem; }
+    table { width: 100%; border-collapse: collapse; background: #1a1d27; border-radius: 10px; overflow: hidden; border: 1px solid #2d3748; }
+    thead { background: #1e2130; }
+    th { padding: 12px 16px; text-align: left; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: #718096; font-weight: 600; }
+    td { padding: 12px 16px; font-size: 0.875rem; border-top: 1px solid #1e2130; vertical-align: top; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .score-badge { display: inline-block; padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; }
+    .score-high { background: #276749; color: #9ae6b4; }
+    .score-mid { background: #744210; color: #fbd38d; }
+    .score-low { background: #742a2a; color: #feb2b2; }
+    .platform-tag { background: #2d3748; color: #a0aec0; padding: 2px 7px; border-radius: 4px; font-size: 0.7rem; }
+    .mode-tag { padding: 2px 7px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; }
+    .mode-a { background: #1c4532; color: #68d391; }
+    .mode-b { background: #1a365d; color: #63b3ed; }
+    .mode-c { background: #7b341e; color: #f6ad55; }
+    a.row-link { color: #667eea; text-decoration: none; }
+    a.row-link:hover { text-decoration: underline; }
+    .empty { text-align: center; padding: 60px; color: #4a5568; }
+    .pagination { display: flex; gap: 8px; justify-content: center; margin-top: 20px; }
+    .pagination a { padding: 6px 12px; background: #1e2130; border: 1px solid #2d3748; border-radius: 6px; color: #a0aec0; text-decoration: none; font-size: 0.85rem; }
+    .pagination a.active, .pagination a:hover { background: #667eea; color: #fff; border-color: #667eea; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎯 Lead Hunter</h1>
+  <span style="font-size:0.8rem;color:#4a5568;">Auto-refreshes every 60s</span>
+</header>
+
+<div class="stats-bar">
+  <div class="stat"><div class="stat-label">Client Leads (total)</div><div class="stat-value a">{{ stats.total_leads }}</div></div>
+  <div class="stat"><div class="stat-label">Freelance Jobs (total)</div><div class="stat-value b">{{ stats.total_freelance }}</div></div>
+  <div class="stat"><div class="stat-label">Perm Jobs (total)</div><div class="stat-value c">{{ stats.total_permanent }}</div></div>
+  <div class="stat"><div class="stat-label">Leads Today</div><div class="stat-value a">{{ stats.today_leads }}</div></div>
+  <div class="stat"><div class="stat-label">Freelance Today</div><div class="stat-value b">{{ stats.today_freelance }}</div></div>
+  <div class="stat"><div class="stat-label">Perm Today</div><div class="stat-value c">{{ stats.today_permanent }}</div></div>
+</div>
+
+<div class="tabs">
+  <a class="tab {% if mode == 'A' %}active{% endif %}" href="/?mode=A">Client Leads</a>
+  <a class="tab {% if mode == 'B' %}active{% endif %}" href="/?mode=B">Freelance Jobs</a>
+  <a class="tab {% if mode == 'C' %}active{% endif %}" href="/?mode=C">Permanent Jobs</a>
+</div>
+
+<div class="content">
+  <div class="filters">
+    <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+      <input type="hidden" name="mode" value="{{ mode }}" />
+      <label style="font-size:0.8rem;color:#718096;">Min Score:</label>
+      <input type="number" name="min_score" value="{{ min_score }}" min="0" max="100" style="width:70px;" />
+      <input type="submit" value="Filter" style="background:#667eea;color:#fff;border:none;padding:7px 14px;border-radius:6px;cursor:pointer;font-size:0.85rem;" />
+    </form>
+  </div>
+
+  {% if items %}
+  <table>
+    <thead>
+      <tr>
+        <th>Score</th>
+        <th>Mode</th>
+        <th>Title / Headline</th>
+        <th>Source</th>
+        {% if mode == 'A' %}<th>Budget</th><th>Region</th>{% endif %}
+        {% if mode == 'B' %}<th>Rate</th><th>Remote</th>{% endif %}
+        {% if mode == 'C' %}<th>Salary</th><th>Work Model</th>{% endif %}
+        <th>Discovered</th>
+        <th>Link</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>
+          {% set s = item.composite_score %}
+          <span class="score-badge {% if s >= 70 %}score-high{% elif s >= 40 %}score-mid{% else %}score-low{% endif %}">{{ s }}</span>
+        </td>
+        <td><span class="mode-tag mode-{{ item.mode | lower }}">{{ item.mode }}</span></td>
+        <td>
+          <a href="/detail/{{ item.mode | lower }}/{{ item.lead_id or item.job_id }}" style="color:#e2e8f0;text-decoration:none;">
+            {{ item.project_headline or item.job_title or 'Untitled' }}
+          </a>
+        </td>
+        <td><span class="platform-tag">{{ item.source_platform }}</span></td>
+        {% if mode == 'A' %}
+        <td>{{ item.budget_raw_text or '—' }}</td>
+        <td>{{ item.client_region or '—' }}</td>
+        {% endif %}
+        {% if mode == 'B' %}
+        <td>{{ item.rate_raw_text or '—' }}</td>
+        <td>{{ '✓' if item.is_remote else '✗' }}</td>
+        {% endif %}
+        {% if mode == 'C' %}
+        <td>{{ item.salary_raw_text or '—' }}</td>
+        <td>{{ item.work_model or '—' }}</td>
+        {% endif %}
+        <td style="color:#718096;font-size:0.8rem;">{{ item.discovered_at[:10] if item.discovered_at else '—' }}</td>
+        <td>
+          {% if item.post_url %}
+          <a class="row-link" href="{{ item.post_url }}" target="_blank" rel="noopener">↗</a>
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="pagination">
+    {% if offset > 0 %}
+    <a href="/?mode={{ mode }}&min_score={{ min_score }}&offset={{ offset - limit }}">← Prev</a>
+    {% endif %}
+    <a class="active" href="#">{{ (offset // limit) + 1 }}</a>
+    {% if items | length == limit %}
+    <a href="/?mode={{ mode }}&min_score={{ min_score }}&offset={{ offset + limit }}">Next →</a>
+    {% endif %}
+  </div>
+
+  {% else %}
+  <div class="empty">
+    <p style="font-size:2rem;">🔍</p>
+    <p style="margin-top:8px;">No results yet — the scrapers are running in the background.</p>
+  </div>
+  {% endif %}
+</div>
+
+<script>setTimeout(() => location.reload(), 60000);</script>
+</body>
+</html>

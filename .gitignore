@@ -1,0 +1,17 @@
+.env
+*.db
+*.db-journal
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+dist/
+build/
+*.egg-info/
+.venv/
+venv/
+env/
+*.session          # Telethon session files — contain auth tokens
+*.session-journal
+logs/
